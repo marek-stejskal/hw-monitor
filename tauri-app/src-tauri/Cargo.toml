@@ -28,6 +28,19 @@ keyring = "3"
 log = "0.4"
 tauri-plugin-log = "2"
 
+# Platform-specific
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = "0.13"
+
+[target.'cfg(target_os = "windows")'.dependencies.windows]
+version = "0.58"
+features = [
+  "Win32_Foundation",
+  "Win32_UI_Shell",
+  "Win32_Graphics_Gdi",
+  "Win32_UI_WindowsAndMessaging",
+]
+
 [features]
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]

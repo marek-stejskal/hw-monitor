@@ -12,13 +12,38 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "Hardware Monitor",
         "width": 840,
         "height": 600,
         "minWidth": 620,
         "minHeight": 420,
         "resizable": true,
-        "center": true
+        "center": true,
+        "visible": false
+      },
+      {
+        "label": "strip",
+        "title": "hwmonitor-strip",
+        "width": 220,
+        "height": 1080,
+        "resizable": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false
+      },
+      {
+        "label": "widget",
+        "title": "hwmonitor-widget",
+        "width": 190,
+        "height": 44,
+        "resizable": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "transparent": true,
+        "visible": false
       }
     ],
     "security": {
@@ -35,8 +60,8 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "android": {
-      "debugApplicationIdSuffix": ".debug"
+    "windows": {
+      "wix": null
     }
   }
 }

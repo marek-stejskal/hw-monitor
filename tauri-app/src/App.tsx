@@ -17,6 +17,8 @@ function App() {
   const [addDeviceOpen, setAddDeviceOpen] = useState(false);
   const [addMetricOpen, setAddMetricOpen] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
+  const [stripVisible, setStripVisible] = useState(false);
+  const [widgetVisible, setWidgetVisible] = useState(false);
 
   const handleDiscover = async () => {
     try { await invoke("discover_devices"); }
@@ -28,8 +30,37 @@ function App() {
     catch (e) { console.error("Reload failed:", e); }
   };
 
+  const toggleStrip = async () => {
+    await invoke("toggle_window", { label: "strip" });
+    setStripVisible(!stripVisible);
+  };
+
+  const toggleWidget = async () => {
+    await invoke("toggle_window", { label: "widget" });
+    setWidgetVisible(!widgetVisible);
+  };
+
   return (
     <div className="app-layout">
+      {/* Header with window toggles */}
+      <header className="app-header">
+        <span className="app-title">Hardware Monitor</span>
+        <div className="header-actions">
+          <button
+            className={`btn btn-sm ${stripVisible ? "active" : ""}`}
+            onClick={toggleStrip}
+          >
+            Úzký pruh
+          </button>
+          <button
+            className={`btn btn-sm ${widgetVisible ? "active" : ""}`}
+            onClick={toggleWidget}
+          >
+            Widget
+          </button>
+        </div>
+      </header>
+
       <div className="app-body">
         <aside className="sidebar">
           <DeviceList devices={snap} currentIndex={currentDevice} onSelect={setCurrentDevice} />
