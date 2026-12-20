@@ -2,15 +2,17 @@
 // Uses SHAppBarMessage to reserve space at the right edge of the screen.
 
 use windows::Win32::UI::Shell::{
-    SHAppBarMessage, APPBARDATA, ABE_RIGHT, ABM_NEW, ABM_REMOVE, ABM_SETPOS, ABM_QUERYPOS,
+    SHAppBarMessage, APPBARDATA, ABM_NEW, ABM_REMOVE, ABM_SETPOS, ABM_QUERYPOS,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     HWND_TOPMOST, SWP_NOACTIVATE, SetWindowPos,
 };
 use windows::Win32::Graphics::Gdi::MonitorFromWindow;
-use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+use windows::Win32::Foundation::HWND;
 use std::sync::Mutex;
 use std::ptr::null_mut;
+
+const ABE_RIGHT: u32 = 2;
 
 static DOCKED: Mutex<bool> = Mutex::new(false);
 
@@ -48,7 +50,7 @@ pub fn dock() {
     abd.uEdge = ABE_RIGHT;
 
     unsafe {
-        SHAppBarMessage(ABM_NEW, Some(&mut abd));
+        SHAppBarMessage(ABM_NEW, &mut abd as *mut APPBARDATA);
     }
 
     // Query and set position
@@ -59,9 +61,9 @@ pub fn dock() {
     abd.rc.bottom = bottom;
 
     unsafe {
-        SHAppBarMessage(ABM_QUERYPOS, Some(&mut abd));
+        SHAppBarMessage(ABM_QUERYPOS, &mut abd as *mut APPBARDATA);
         abd.rc.left = abd.rc.right - STRIP_WIDTH;
-        SHAppBarMessage(ABM_SETPOS, Some(&mut abd));
+        SHAppBarMessage(ABM_SETPOS, &mut abd as *mut APPBARDATA);
     }
 
     // Position the window
@@ -92,7 +94,7 @@ pub fn undock() {
     abd.hWnd = hwnd;
 
     unsafe {
-        SHAppBarMessage(ABM_REMOVE, Some(&mut abd));
+        SHAppBarMessage(ABM_REMOVE, &mut abd as *mut APPBARDATA);
     }
 
     *docked = false;
