@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
-use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Manager, State};
 
 mod platform;
 
@@ -181,6 +181,7 @@ fn is_window_visible(app: tauri::AppHandle, label: String) -> Result<bool, Strin
     }
 }
 
+#[allow(unused_variables)]
 fn dock_strip(app: &tauri::AppHandle) {
     #[cfg(target_os = "linux")]
     {

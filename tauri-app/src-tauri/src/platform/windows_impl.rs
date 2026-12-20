@@ -8,8 +8,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
     HWND_TOPMOST, SWP_NOACTIVATE, SetWindowPos,
 };
 use windows::Win32::Graphics::Gdi::MonitorFromWindow;
-use windows::Win32::Foundation::HWND;
+use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use std::sync::Mutex;
+use std::ptr::null_mut;
 
 static DOCKED: Mutex<bool> = Mutex::new(false);
 
@@ -26,7 +27,7 @@ fn get_monitor_rect(hwnd: HWND) -> (i32, i32, i32, i32) {
     unsafe {
         let _ = GetMonitorInfoW(monitor, &mut mi);
     }
-    let r = unsafe { mi.rcMonitor };
+    let r = mi.rcMonitor;
     (r.left, r.top, r.right, r.bottom)
 }
 
@@ -38,7 +39,7 @@ pub fn dock() {
 
     // Get the main window handle via a Tauri WebviewWindow
     // For simplicity we use a placeholder - in practice we need the actual hwnd
-    let hwnd = HWND(0); // Will be set via Tauri setup
+    let hwnd = HWND(null_mut());
 
     // Register as appbar
     let mut abd = APPBARDATA::default();
@@ -47,7 +48,7 @@ pub fn dock() {
     abd.uEdge = ABE_RIGHT;
 
     unsafe {
-        SHAppBarMessage(ABM_NEW, &mut abd);
+        SHAppBarMessage(ABM_NEW, Some(&mut abd));
     }
 
     // Query and set position
@@ -58,9 +59,9 @@ pub fn dock() {
     abd.rc.bottom = bottom;
 
     unsafe {
-        SHAppBarMessage(ABM_QUERYPOS, &mut abd);
+        SHAppBarMessage(ABM_QUERYPOS, Some(&mut abd));
         abd.rc.left = abd.rc.right - STRIP_WIDTH;
-        SHAppBarMessage(ABM_SETPOS, &mut abd);
+        SHAppBarMessage(ABM_SETPOS, Some(&mut abd));
     }
 
     // Position the window
@@ -85,13 +86,13 @@ pub fn undock() {
         return;
     }
 
-    let hwnd = HWND(0);
+    let hwnd = HWND(null_mut());
     let mut abd = APPBARDATA::default();
     abd.cbSize = std::mem::size_of::<APPBARDATA>() as u32;
     abd.hWnd = hwnd;
 
     unsafe {
-        SHAppBarMessage(ABM_REMOVE, &mut abd);
+        SHAppBarMessage(ABM_REMOVE, Some(&mut abd));
     }
 
     *docked = false;
