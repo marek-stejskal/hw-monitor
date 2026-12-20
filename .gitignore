@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tauri-app/src-tauri/target/
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.venv/
